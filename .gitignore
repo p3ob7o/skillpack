@@ -4,6 +4,10 @@
 # Keep ignoring this path so a leftover profile is never committed.
 plugins/writewell-with-voice/skills/writewell-with-voice/voice/SKILL.md
 
+# A bundled profile belongs in a private build only (scripts/build-private-plugin.py).
+# Never commit one: the published plugin ships no profile.
+plugins/writewell-with-voice/skills/writewell-with-voice/voice.md
+
 # Project-level instructions (personal, not shared)
 CLAUDE.md
 DOCUMENTATION.md

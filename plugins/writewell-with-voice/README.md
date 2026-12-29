@@ -1,8 +1,8 @@
 # writewell-with-voice
 
-Version **1.5.0**. Writing pipeline that strips AI patterns, enforces language discipline, removes clutter, runs a quality check, and applies your own voice profile.
+Version **1.6.0**. Writing pipeline that strips AI patterns, enforces language discipline, removes clutter, runs a quality check, and applies your own voice profile.
 
-It continues writewell 1.5.0: the same steps and the same voice lookup (`WRITEWELL_VOICE_PATH`, then `~/.config/writewell/voice.md`, then the old in-plugin file). The generic pipeline, with no personal voice, is [writewell](../writewell/README.md) 2.0.0. The two plugins can be installed together.
+It continues writewell 1.5.0: the same steps and the same voice lookup (`WRITEWELL_VOICE_PATH`, then `~/.config/writewell/voice.md`, then the old in-plugin file). 1.6.0 adds one step between the last two, for private builds only: a `voice.md` next to the skill (see [Claude apps](#claude-apps)). The generic pipeline, with no personal voice, is [writewell](../writewell/README.md) 2.0.0. The two plugins can be installed together.
 
 ## What it does
 
@@ -63,9 +63,10 @@ Onboard reads the samples, distills style across dimensions (sentence structure,
 
 1. `WRITEWELL_VOICE_PATH` if set (use an absolute path; some hosts do not expand `~`)
 2. `$XDG_CONFIG_HOME/writewell/voice.md`, or `~/.config/writewell/voice.md` when `XDG_CONFIG_HOME` is unset
-3. Legacy `skills/writewell-with-voice/voice/SKILL.md` — migration fallback only
+3. `skills/writewell-with-voice/voice.md` — only in a private build, for a host that cannot read your home directory (see [Claude apps](#claude-apps))
+4. Legacy `skills/writewell-with-voice/voice/SKILL.md` — migration fallback only
 
-The new file is `voice.md`, not `SKILL.md`, and it is not inside a skill folder, so hosts do not register it as a skill. If only the legacy file exists, the skill offers to copy it to the destination (custom path when set, otherwise the per-user default).
+The new file is `voice.md`, not `SKILL.md`, so hosts do not register it as a skill, and it lives outside the plugin unless you build a private copy. If only the legacy file exists, the skill offers to copy it to the destination (custom path when set, otherwise the per-user default).
 
 The `voice/` folder, its README, and `.gitkeep` remain in the tree for that fallback path but are unused for new profiles.
 
@@ -99,6 +100,24 @@ launchctl setenv WRITEWELL_VOICE_PATH /Users/you/Sync/writewell/voice.md
 **Cursor (Linux)** — export `WRITEWELL_VOICE_PATH` in the environment that starts Cursor. If the sandbox refuses a read outside the project, allow that path.
 
 **Grok Bot** — do not use Bot Secrets (those values are hidden from the bot, including in Shell). Copy the profile to `~/.config/writewell/voice.md` on the Grok Bot computer, or export `WRITEWELL_VOICE_PATH` in a profile that computer's agent actually reads. Update, Recover, and Reset can wipe files and shell profiles; keep a synced copy and restore the path there.
+
+### Claude apps
+
+The Claude apps (chat, Cowork, web, mobile) keep plugins on your account, not on your computer. A skill there runs with only the plugin's own files. It cannot read `~/.config/writewell/voice.md`, and `WRITEWELL_VOICE_PATH` has nowhere to point. Installed from the marketplace, this plugin would find no profile there.
+
+For these apps, build a private copy that carries your profile. From a checkout of this repository:
+
+```
+python3 scripts/build-private-plugin.py
+```
+
+It bundles the profile the skill would read on your computer (or the one you pass with `--voice`) as `skills/writewell-with-voice/voice.md`, and writes `writewell-with-voice-private.zip` next to that profile (or to `--out`). It refuses to write inside the repository.
+
+Upload the zip yourself: in the Claude app, open **Plugins**, select **Add**, then **Upload plugin** ([Anthropic's guide](https://claude.com/docs/cowork/guide/plugins)). Remove an older upload of this plugin first.
+
+- The zip contains your profile. Keep it private. `.gitignore` ignores a bundled `voice.md`, and the manifest check fails when one is in the tree.
+- Build and upload again after you change the profile or update the plugin. An upload does not follow the marketplace.
+- Claude Code, Codex, Cursor, and Grok Bot do not need this. They read the profile from your computer, and a profile there wins over a bundled one.
 
 ## Structure
 
