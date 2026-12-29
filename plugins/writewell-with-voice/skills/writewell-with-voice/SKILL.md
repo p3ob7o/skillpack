@@ -7,7 +7,7 @@ description: >-
   voice profile is found, follow ../writewell-voice-onboard/SKILL.md before rewriting.
 license: GPL-2.0
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
 allowed-tools: Bash Read Write Edit Grep Glob AskUserQuestion WebFetch
 ---
 
@@ -18,8 +18,9 @@ Resolve the profile, then read it. The same rules apply in Claude Code, Codex, a
 1. Read `WRITEWELL_VOICE_PATH` and `XDG_CONFIG_HOME` from the environment. If they are not already visible, run `printenv WRITEWELL_VOICE_PATH` and `printenv XDG_CONFIG_HOME`. Missing or empty means unset. Expand a leading `~` to the home directory.
 2. The per-user default is `$XDG_CONFIG_HOME/writewell/voice.md` when `XDG_CONFIG_HOME` is set, otherwise `~/.config/writewell/voice.md`. Do not use `~/Library`. The file is `voice.md`, never `SKILL.md`, and it lives outside this plugin so an update cannot wipe it and a local install cannot ship it.
 3. Lookup, in order:
-   - If `WRITEWELL_VOICE_PATH` is set and that file exists, read it. Do not also read the default or the old plugin file.
+   - If `WRITEWELL_VOICE_PATH` is set and that file exists, read it. Do not also read the default, a bundled file, or the old plugin file.
    - If `WRITEWELL_VOICE_PATH` is unset and the per-user default exists, read it.
+   - Otherwise, if a file named `voice.md` sits next to this file, in this skill's directory, read it and carry on. Do not mention it and do not offer to move it. It is there on purpose: a private build carries the profile inside the plugin for a host that cannot read the home directory, such as the Claude apps. The published plugin never ships that file.
    - Otherwise look for the old file `voice/SKILL.md` in this skill's directory (the directory that contains this file). If it exists, tell the user a profile is still inside the installed plugin, where an update can replace it and a local-path install can copy it along. Offer to copy it to the destination: `WRITEWELL_VOICE_PATH` when that variable is set, otherwise the per-user default. Create the destination directory, copy the file, then read the destination. Do not delete the old file unless the user asks. If they decline the copy, read the old file for this run only and say it can disappear on the next plugin update.
    - If none of those files exist, read `../writewell-voice-onboard/SKILL.md` and follow it. Do not proceed with the pipeline.
 

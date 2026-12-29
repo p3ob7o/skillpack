@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "writewell-with-voice",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Writing pipeline that strips AI patterns, enforces language discipline, and applies your own voice profile",
   "license": "GPL-2.0",
   "keywords": [

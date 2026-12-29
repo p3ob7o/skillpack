@@ -212,7 +212,7 @@ def check_skill(skill_md: Path) -> None:
 
 
 def check_voice_contract(skill_md: Path, text: str) -> None:
-    """writewell-with-voice's profile must stay outside the plugin, with one lookup order."""
+    """The published writewell-with-voice ships no profile, and keeps one lookup order."""
     rel = skill_md.relative_to(ROOT).as_posix()
     voiced = "plugins/writewell-with-voice/skills/writewell-with-voice/SKILL.md"
     onboard = "plugins/writewell-with-voice/skills/writewell-voice-onboard/SKILL.md"
@@ -221,6 +221,8 @@ def check_voice_contract(skill_md: Path, text: str) -> None:
             "WRITEWELL_VOICE_PATH",
             "XDG_CONFIG_HOME",
             "~/.config/writewell/voice.md",
+            "next to this file",
+            "private build",
             "voice/SKILL.md",
             "../writewell-voice-onboard/SKILL.md",
             "Offer to copy",
@@ -229,9 +231,13 @@ def check_voice_contract(skill_md: Path, text: str) -> None:
                 fail(f"{rel}: voice lookup must mention {needle}")
         custom = text.find("WRITEWELL_VOICE_PATH")
         default = text.find("~/.config/writewell/voice.md")
+        bundled = text.find("next to this file")
         legacy = text.find("voice/SKILL.md")
-        if not (0 <= custom < default < legacy):
-            fail(f"{rel}: voice lookup must name the custom path, then the per-user default, then the old plugin file")
+        if not (0 <= custom < default < bundled < legacy):
+            fail(
+                f"{rel}: voice lookup must name the custom path, then the per-user default, "
+                "then a bundled voice.md, then the old plugin file"
+            )
     elif rel == onboard:
         for needle in (
             "WRITEWELL_VOICE_PATH",
@@ -243,6 +249,18 @@ def check_voice_contract(skill_md: Path, text: str) -> None:
                 fail(f"{rel}: voice destination must mention {needle}")
         if "voice/SKILL.md" in text or "../writewell/voice" in text or "../writewell-with-voice/voice" in text:
             fail(f"{rel}: onboard must not write the profile inside the plugin")
+
+
+BUNDLED_VOICE = ROOT / "plugins" / "writewell-with-voice" / "skills" / "writewell-with-voice" / "voice.md"
+
+
+def check_no_bundled_voice() -> None:
+    """A bundled profile belongs in a private build, never in this repository."""
+    if BUNDLED_VOICE.exists():
+        fail(
+            f"{BUNDLED_VOICE.relative_to(ROOT).as_posix()}: a voice profile must not be committed; "
+            "build a private copy with scripts/build-private-plugin.py"
+        )
 
 
 GENERIC_VOICE_BANNED = (
@@ -499,6 +517,7 @@ def main() -> int:
         check_skill(skill_md)
 
     check_generic_writewell()
+    check_no_bundled_voice()
 
     if errors:
         print(f"{len(errors)} manifest/skill error(s):", file=sys.stderr)
